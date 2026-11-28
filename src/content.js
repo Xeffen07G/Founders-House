@@ -607,6 +607,14 @@ export const content = {
             logo: "/n8n_logo.png",
             url: "https://n8n.io",
             alt: "N8N LOGO"
+          },
+          {
+            name: "Friends of Figma Kolkata",
+            subtitle: "COMMUNITY PARTNER",
+            displaySubtitle: true,
+            logo: "/fof_kolkata_logo.png",
+            url: "https://friends.figma.com/kolkata/",
+            alt: "FRIENDS OF FIGMA KOLKATA LOGO"
           }
         ]
       }
