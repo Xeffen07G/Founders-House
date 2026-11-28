@@ -599,6 +599,14 @@ export const content = {
             logo: "/eventopia_logo.png",
             url: "https://eventopia.in",
             alt: "EVENTOPIA LOGO"
+          },
+          {
+            name: "n8n",
+            subtitle: "CREDIT PARTNER",
+            displaySubtitle: true,
+            logo: "/n8n_logo.png",
+            url: "https://n8n.io",
+            alt: "N8N LOGO"
           }
         ]
       }
