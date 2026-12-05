@@ -27,7 +27,8 @@ export const Squad = () => {
   const isMentors = currentSpace.id === "mentors";
   const isJury = currentSpace.id === "jury";
   const isTeam = currentSpace.id === "team";
-  const hasCarousel = Boolean(currentSpace.members);
+  const hasMembers = Boolean(currentSpace.members && currentSpace.members.length > 0);
+  const hasCarousel = Boolean(currentSpace.members && currentSpace.members.length > 3);
 
   // Center the 1st photo directly in the middle of the screen when Carousel space is clicked/viewed
   useEffect(() => {
@@ -198,6 +199,70 @@ export const Squad = () => {
   const accentColor = isMentors ? "#FFC800" : isJury ? "#E11D48" : "#19D3F3";
   const glowBorder = isMentors ? "group-hover:border-[#FFC800]" : isJury ? "group-hover:border-[#E11D48]" : "group-hover:border-[#19D3F3]";
 
+  const renderMemberCard = (member, idx) => {
+    const CardWrapper = member.linkedin ? 'a' : 'div';
+    return (
+      <CardWrapper
+        key={idx}
+        {...(member.linkedin
+          ? {
+              href: member.linkedin,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              title: `Open ${member.name}'s LinkedIn profile`,
+              onClickCapture: (e) => {
+                if (hasCarousel && dragDistanceRef.current > 8) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
+              }
+            }
+          : {})}
+        className={`team-card w-[240px] sm:w-[280px] flex-shrink-0 p-4 sm:p-5 rounded-2xl bg-[#1C0509] border-2 border-black shadow-[5px_5px_0px_#000] text-center flex flex-col items-center justify-between relative overflow-hidden group ${glowBorder} transition-all duration-300 hover:-translate-y-2 select-none ${
+          member.linkedin ? 'cursor-pointer' : ''
+        }`}
+      >
+        {/* Photo in prominent high-impact portrait frame */}
+        <div className="w-full relative aspect-[3/4] rounded-xl overflow-hidden border-2 border-black shadow-[3px_3px_0px_#000] mb-2 sm:mb-3 bg-[#120205]">
+          <img
+            src={member.image}
+            alt={member.name}
+            width="280"
+            height="373"
+            className="w-full h-full object-cover object-top filter contrast-105 group-hover:scale-105 transition-transform duration-300 pointer-events-none"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+          {member.linkedin && (
+            <div className="absolute top-2.5 right-2.5 bg-[#0077B5] text-white p-1 rounded-md border border-black shadow-[1.5px_1.5px_0px_#000] opacity-80 group-hover:opacity-100 transition-opacity">
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+              </svg>
+            </div>
+          )}
+        </div>
+
+        {/* Member Name & Role */}
+        <div className="w-full flex-1 flex flex-col items-center justify-center py-2 px-1">
+          <h4 className="font-poppins font-extrabold text-sm sm:text-lg text-white leading-snug tracking-tight transition-colors text-center">
+            <span className={`inline ${isMentors ? 'group-hover:text-[#FFC800]' : isJury ? 'group-hover:text-[#E11D48]' : 'group-hover:text-[#19D3F3]'}`}>
+              {member.name}
+            </span>
+            {member.linkedin && (
+              <span className={`text-[11px] ${isMentors ? 'text-[#FFC800]' : isJury ? 'text-[#E11D48]' : 'text-[#19D3F3]'} opacity-0 group-hover:opacity-100 transition-opacity ml-1 inline-block align-middle`}>↗</span>
+            )}
+          </h4>
+          {member.role && (
+            <p className="font-mono text-xs sm:text-sm font-bold text-[#FFC800] tracking-wider uppercase mt-1">
+              {member.role}
+            </p>
+          )}
+        </div>
+      </CardWrapper>
+    );
+  };
+
   return (
     <section id="team" className="py-24 sm:py-32 px-4 max-w-7xl mx-auto relative scroll-mt-20">
       {/* Invisible anchor for backward compatibility with #squad links */}
@@ -261,7 +326,7 @@ export const Squad = () => {
           </h3>
         </div>
 
-        {/* Space Cards: Interactive Moving Carousel for Delegate & Team, Responsive Grid for Jury */}
+        {/* Space Cards: Revolving Carousel when > 3 members, Centered Grid when <= 3 members, or Dossiers fallback */}
         {hasCarousel ? (
           <div className="relative w-full py-2 sm:py-4">
             {/* Subtle fade edges for cinematic marquee transition */}
@@ -289,71 +354,15 @@ export const Squad = () => {
             >
               {/* Continuous track with tripled array: Set 2 Card 0 starts centered */}
               <div ref={trackRef} className="flex items-stretch gap-5 sm:gap-7 w-max py-2">
-                {[...currentSpace.members, ...currentSpace.members, ...currentSpace.members].map((member, idx) => {
-                  const CardWrapper = member.linkedin ? 'a' : 'div';
-                  return (
-                    <CardWrapper
-                      key={idx}
-                      {...(member.linkedin
-                        ? {
-                            href: member.linkedin,
-                            target: '_blank',
-                            rel: 'noopener noreferrer',
-                            title: `Open ${member.name}'s LinkedIn profile`,
-                            onClickCapture: (e) => {
-                              if (dragDistanceRef.current > 8) {
-                                e.preventDefault();
-                                e.stopPropagation();
-                              }
-                            }
-                          }
-                        : {})}
-                      className={`team-card w-[240px] sm:w-[280px] flex-shrink-0 p-4 sm:p-5 rounded-2xl bg-[#1C0509] border-2 border-black shadow-[5px_5px_0px_#000] text-center flex flex-col items-center justify-between relative overflow-hidden group ${glowBorder} transition-all duration-300 hover:-translate-y-2 select-none ${
-                        member.linkedin ? 'cursor-pointer' : ''
-                      }`}
-                    >
-                      {/* Photo in prominent high-impact portrait frame */}
-                      <div className="w-full relative aspect-[3/4] rounded-xl overflow-hidden border-2 border-black shadow-[3px_3px_0px_#000] mb-2 sm:mb-3 bg-[#120205]">
-                        <img
-                          src={member.image}
-                          alt={member.name}
-                          width="280"
-                          height="373"
-                          className="w-full h-full object-cover object-top filter contrast-105 group-hover:scale-105 transition-transform duration-300 pointer-events-none"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-                        {member.linkedin && (
-                          <div className="absolute top-2.5 right-2.5 bg-[#0077B5] text-white p-1 rounded-md border border-black shadow-[1.5px_1.5px_0px_#000] opacity-80 group-hover:opacity-100 transition-opacity">
-                            <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-                            </svg>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Member Name & Role */}
-                      <div className="w-full flex-1 flex flex-col items-center justify-center py-2 px-1">
-                        <h4 className="font-poppins font-extrabold text-sm sm:text-lg text-white leading-snug tracking-tight transition-colors text-center">
-                          <span className={`inline ${isMentors ? 'group-hover:text-[#FFC800]' : isJury ? 'group-hover:text-[#E11D48]' : 'group-hover:text-[#19D3F3]'}`}>
-                            {member.name}
-                          </span>
-                          {member.linkedin && (
-                            <span className={`text-[11px] ${isMentors ? 'text-[#FFC800]' : isJury ? 'text-[#E11D48]' : 'text-[#19D3F3]'} opacity-0 group-hover:opacity-100 transition-opacity ml-1 inline-block align-middle`}>↗</span>
-                          )}
-                        </h4>
-                        {member.role && (
-                          <p className="font-mono text-xs sm:text-sm font-bold text-[#FFC800] tracking-wider uppercase mt-1">
-                            {member.role}
-                          </p>
-                        )}
-                      </div>
-                    </CardWrapper>
-                  );
-                })}
+                {[...currentSpace.members, ...currentSpace.members, ...currentSpace.members].map((member, idx) =>
+                  renderMemberCard(member, idx)
+                )}
               </div>
             </div>
+          </div>
+        ) : hasMembers ? (
+          <div className="flex flex-wrap items-stretch justify-center gap-5 sm:gap-7 py-2 sm:py-4">
+            {currentSpace.members.map((member, idx) => renderMemberCard(member, idx))}
           </div>
         ) : (
           <div className={`grid grid-cols-2 sm:grid-cols-3 ${isJury ? 'lg:grid-cols-5' : 'lg:grid-cols-6'} gap-4 sm:gap-6`}>
