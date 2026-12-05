@@ -527,6 +527,11 @@ export const content = {
             name: "Aliva Yasmin",
             image: "/team/aliva_yasmin.webp",
             linkedin: "https://www.linkedin.com/in/aliva-yasmin-817669363/"
+          },
+          {
+            name: "Pearl Avani Shaw",
+            image: "/team/pearl_avani_shaw.webp",
+            linkedin: "https://www.linkedin.com/in/pearl-avani-shaw-140915433/"
           }
         ]
       }
