@@ -522,6 +522,10 @@ export const content = {
             name: "Ishu Kumar Singh",
             image: "/team/ishu_kumar_singh.webp",
             linkedin: "https://www.linkedin.com/in/ishu-kumar-singh-a65b7b440/"
+          },
+          {
+            name: "Sayak Das",
+            image: "/team/sayak_das.webp"
           }
         ]
       }
