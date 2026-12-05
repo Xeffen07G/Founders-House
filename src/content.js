@@ -532,6 +532,11 @@ export const content = {
             name: "Pearl Avani Shaw",
             image: "/team/pearl_avani_shaw.webp",
             linkedin: "https://www.linkedin.com/in/pearl-avani-shaw-140915433/"
+          },
+          {
+            name: "Debayan Haldar",
+            image: "/team/debayan_haldar.webp",
+            linkedin: "https://www.linkedin.com/in/debayan-halder-3760b3331"
           }
         ]
       }
