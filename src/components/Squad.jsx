@@ -336,11 +336,11 @@ export const Squad = () => {
                       {/* Member Name & Role */}
                       <div className="w-full flex-1 flex flex-col items-center justify-center py-2 px-1">
                         <h4 className="font-poppins font-extrabold text-sm sm:text-lg text-white leading-snug tracking-tight transition-colors text-center">
-                          <span className={`inline ${isMentors ? 'group-hover:text-[#FFC800]' : 'group-hover:text-[#19D3F3]'}`}>
+                          <span className={`inline ${isMentors ? 'group-hover:text-[#FFC800]' : isJury ? 'group-hover:text-[#E11D48]' : 'group-hover:text-[#19D3F3]'}`}>
                             {member.name}
                           </span>
                           {member.linkedin && (
-                            <span className={`text-[11px] ${isMentors ? 'text-[#FFC800]' : 'text-[#19D3F3]'} opacity-0 group-hover:opacity-100 transition-opacity ml-1 inline-block align-middle`}>↗</span>
+                            <span className={`text-[11px] ${isMentors ? 'text-[#FFC800]' : isJury ? 'text-[#E11D48]' : 'text-[#19D3F3]'} opacity-0 group-hover:opacity-100 transition-opacity ml-1 inline-block align-middle`}>↗</span>
                           )}
                         </h4>
                         {member.role && (

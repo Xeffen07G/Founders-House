@@ -408,24 +408,6 @@ export const content = {
             role: "Advisor",
             image: "/mentors/ishan_ghosh.webp",
             linkedin: "https://www.linkedin.com/in/ishan-ghosh-a78732220/"
-          },
-          {
-            name: "Aritra Bose",
-            role: "Mentor",
-            image: "/mentors/aritra_bose.webp",
-            linkedin: "https://www.linkedin.com/in/aritra-bose-/"
-          },
-          {
-            name: "Saptarshi Roychowdhury",
-            role: "Mentor",
-            image: "/mentors/saptarshi_roychowdhury.webp",
-            linkedin: "https://www.linkedin.com/in/saptarshi-roychowdhury-tech-innovator/"
-          },
-          {
-            name: "Tanushree Sarkar",
-            role: "Mentor",
-            image: "/mentors/tanushree_sarkar.webp",
-            linkedin: "https://www.linkedin.com/in/tanushree-sarkar-45baa1384/"
           }
         ]
       },
@@ -437,12 +419,25 @@ export const content = {
         desc: "Active venture partners, angel network leads, and institutional investors evaluating product-market fit, unit economics, and Demo Day pitches.",
         color: "text-[#E11D48]",
         borderColor: "border-[#E11D48]",
-        dossiers: [
-          { code: "DOSSIER #J1", domain: "Venture Capital Partner", tag: "EARLY STAGE VC" },
-          { code: "DOSSIER #J2", domain: "Angel Syndicate Lead", tag: "ANGEL NETWORK" },
-          { code: "DOSSIER #J3", domain: "DeepTech Fund Principal", tag: "DEEPTECH VC" },
-          { code: "DOSSIER #J4", domain: "Seed Fund Director", tag: "SEED FUND" },
-          { code: "DOSSIER #J5", domain: "Ecosystem Venture Scout", tag: "VENTURE SCOUT" }
+        members: [
+          {
+            name: "Aritra Bose",
+            role: "Jury",
+            image: "/mentors/aritra_bose.webp",
+            linkedin: "https://www.linkedin.com/in/aritra-bose-/"
+          },
+          {
+            name: "Saptarshi Roychowdhury",
+            role: "Jury",
+            image: "/mentors/saptarshi_roychowdhury.webp",
+            linkedin: "https://www.linkedin.com/in/saptarshi-roychowdhury-tech-innovator/"
+          },
+          {
+            name: "Tanushree Sarkar",
+            role: "Jury",
+            image: "/mentors/tanushree_sarkar.webp",
+            linkedin: "https://www.linkedin.com/in/tanushree-sarkar-45baa1384/"
+          }
         ]
       },
       team: {
