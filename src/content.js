@@ -455,6 +455,40 @@ export const content = {
         borderColor: "border-[#19D3F3]",
         members: [
           {
+            name: "Joyjit Das",
+            image: "/team/joyjit_das.webp",
+            linkedin: "https://www.linkedin.com/in/joyjit-das-ai/"
+          },
+          {
+            name: "Sayak Das",
+            image: "/team/sayak_das.webp"
+          },
+          {
+            name: "Mitashi Singh",
+            image: "/team/mitashi_singh.webp",
+            linkedin: "https://www.linkedin.com/in/mitashi-singh/"
+          },
+          {
+            name: "Anushka Dey",
+            image: "/team/anushka_dey.webp",
+            linkedin: "https://www.linkedin.com/in/anvshqa/"
+          },
+          {
+            name: "Shivam Gupta",
+            image: "/team/shivam_gupta.webp",
+            linkedin: "https://www.linkedin.com/in/shivam-gupta-693790367"
+          },
+          {
+            name: "Nandini Kumari",
+            image: "/team/nandini_kumari.webp",
+            linkedin: "https://www.linkedin.com/in/nandini-kumari-14082537b/"
+          },
+          {
+            name: "Debottom Sengupta",
+            image: "/team/debottam_sengupta.webp",
+            linkedin: "https://www.linkedin.com/in/debottom-sengupta-14b494339"
+          },
+          {
             name: "Prince Shaw",
             image: "/team/prince_shaw.webp",
             linkedin: "https://www.linkedin.com/in/prince-shaw-6007a4433"
@@ -470,39 +504,9 @@ export const content = {
             linkedin: "https://www.linkedin.com/in/aaryan-khan-62506140a"
           },
           {
-            name: "Anushka Dey",
-            image: "/team/anushka_dey.webp",
-            linkedin: "https://www.linkedin.com/in/anvshqa/"
-          },
-          {
             name: "Prachi Mondal",
             image: "/team/prachi_mondal.webp",
             linkedin: "https://www.linkedin.com/in/prachi-mondal-27b4b4424"
-          },
-          {
-            name: "Nandini Kumari",
-            image: "/team/nandini_kumari.webp",
-            linkedin: "https://www.linkedin.com/in/nandini-kumari-14082537b/"
-          },
-          {
-            name: "Joyjit Das",
-            image: "/team/joyjit_das.webp",
-            linkedin: "https://www.linkedin.com/in/joyjit-das-ai/"
-          },
-          {
-            name: "Mitashi Singh",
-            image: "/team/mitashi_singh.webp",
-            linkedin: "https://www.linkedin.com/in/mitashi-singh/"
-          },
-          {
-            name: "Debottom Sengupta",
-            image: "/team/debottam_sengupta.webp",
-            linkedin: "https://www.linkedin.com/in/debottom-sengupta-14b494339"
-          },
-          {
-            name: "Shivam Gupta",
-            image: "/team/shivam_gupta.webp",
-            linkedin: "https://www.linkedin.com/in/shivam-gupta-693790367"
           },
           {
             name: "Dipak Maji",
@@ -522,10 +526,6 @@ export const content = {
             name: "Ishu Kumar Singh",
             image: "/team/ishu_kumar_singh.webp",
             linkedin: "https://www.linkedin.com/in/ishu-kumar-singh-a65b7b440/"
-          },
-          {
-            name: "Sayak Das",
-            image: "/team/sayak_das.webp"
           }
         ]
       }
