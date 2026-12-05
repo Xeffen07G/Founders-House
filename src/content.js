@@ -461,7 +461,8 @@ export const content = {
           },
           {
             name: "Sayak Das",
-            image: "/team/sayak_das.webp"
+            image: "/team/sayak_das.webp",
+            linkedin: "https://www.linkedin.com/in/sayak-das-460157287/"
           },
           {
             name: "Mitashi Singh",
