@@ -21,15 +21,26 @@ const ScoreboardPage = lazy(() =>
   import('./pages/ScoreboardPage').then((m) => ({ default: m.ScoreboardPage }))
 );
 
+// Hidden admin control route (not linked anywhere in public UI)
+const ScoreboardAdminPage = lazy(() =>
+  import('./pages/ScoreboardAdminPage').then((m) => ({ default: m.ScoreboardAdminPage }))
+);
+
+const resolveRouteFromLocation = () => {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash;
+  const path = window.location.pathname;
+  if (hash === '#/fp-control' || path === '/fp-control' || path === '/fp-control/') {
+    return 'fp-control';
+  }
+  if (hash === '#/scoreboard' || hash === '#/score' || hash === '#scoreboard' || path === '/scoreboard' || path === '/scoreboard/') {
+    return 'scoreboard';
+  }
+  return 'home';
+};
+
 export default function App() {
-  const [route, setRoute] = useState(() => {
-    if (typeof window === 'undefined') return 'home';
-    const hash = window.location.hash;
-    const path = window.location.pathname;
-    return (hash === '#/scoreboard' || hash === '#/score' || hash === '#scoreboard' || path === '/scoreboard' || path === '/scoreboard/')
-      ? 'scoreboard'
-      : 'home';
-  });
+  const [route, setRoute] = useState(resolveRouteFromLocation);
 
   // Always reset scroll to top on reload when on the landing page, and prevent browser restoring scroll to middle sections
   useEffect(() => {
@@ -37,11 +48,10 @@ export default function App() {
       window.history.scrollRestoration = 'manual';
     }
 
+    const current = resolveRouteFromLocation();
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
-    const path = typeof window !== 'undefined' ? window.location.pathname : '';
-    const isScoreboard = (hash === '#/scoreboard' || hash === '#/score' || hash === '#scoreboard' || path === '/scoreboard' || path === '/scoreboard/');
 
-    if (!isScoreboard) {
+    if (current === 'home') {
       // Clear any anchor hash so reload always opens cleanly at the top (Home)
       if (hash && hash !== '' && hash !== '#') {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -53,16 +63,11 @@ export default function App() {
   // Handle hash and popstate navigation between routes (landing page vs scoreboard)
   useEffect(() => {
     const handleRouteChange = () => {
+      const next = resolveRouteFromLocation();
       const hash = window.location.hash;
-      const path = window.location.pathname;
-      if (hash === '#/scoreboard' || hash === '#/score' || hash === '#scoreboard' || path === '/scoreboard' || path === '/scoreboard/') {
-        setRoute('scoreboard');
+      setRoute(next);
+      if (next !== 'home' || hash === '' || hash === '#' || hash === '#hero') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        setRoute('home');
-        if (hash === '' || hash === '#' || hash === '#hero') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
       }
     };
 
@@ -97,7 +102,12 @@ export default function App() {
       {/* Floating Sticky Mobile Registration & Google Calendar Pill */}
       <StickyMobilePill />
 
-      {route === 'scoreboard' ? (
+      {route === 'fp-control' ? (
+        /* HIDDEN ADMIN CONSOLE (Code-split, only loaded on /#/fp-control) */
+        <Suspense fallback={<div className="min-h-screen bg-[#120205]" />}>
+          <ScoreboardAdminPage onBack={handleBackToBase} />
+        </Suspense>
+      ) : route === 'scoreboard' ? (
         /* DEDICATED SCOREBOARD PAGE (Code-split, loaded on demand) */
         <Suspense fallback={<div className="min-h-screen bg-[#120205]" />}>
           <ScoreboardPage onBack={handleBackToBase} />
