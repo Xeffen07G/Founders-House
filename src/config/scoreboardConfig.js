@@ -6,9 +6,23 @@ export const SCOREBOARD_SCRIPT_URL =
 export const INITIAL_FP = 100000;
 export const POLL_INTERVAL_MS = 8000;
 
-export const DEFAULT_TEAMS = Array.from({ length: 10 }, (_, idx) => ({
+export const TEAM_NAMES = [
+  'garibb Coders',
+  'Fourbits',
+  'BLOOD Z',
+  'Brainiac',
+  'Poised Bro',
+  'AceNovaX',
+  'Gravity Thinkers',
+  'Codenode',
+  'Farmers ki Bol e',
+  'Neural Nodes',
+  'Prodosh and Co',
+];
+
+export const DEFAULT_TEAMS = TEAM_NAMES.map((name, idx) => ({
   id: `team-${idx + 1}`,
-  name: `Team ${idx + 1}`,
+  name,
   track: 'Founder Squad',
   fp: INITIAL_FP,
   lastChange: 'Initial Allocation (+1,00,000 FP)',

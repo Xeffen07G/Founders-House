@@ -165,7 +165,7 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   };
 
   const handleResetAll = async () => {
-    if (!window.confirm('Reset ALL 10 teams back to 1,00,000 FP and clear auction logs?')) {
+    if (!window.confirm(`Reset ALL ${teams.length} teams back to 1,00,000 FP and clear auction logs?`)) {
       return;
     }
     setIsBusy(true);
