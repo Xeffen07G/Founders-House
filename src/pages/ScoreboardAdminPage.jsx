@@ -48,6 +48,10 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   const [renameName, setRenameName] = useState('');
   const [renameTrack, setRenameTrack] = useState('');
 
+  const [newTeamName, setNewTeamName] = useState('');
+  const [newTeamTrack, setNewTeamTrack] = useState('Founder Squad');
+  const [newTeamFp, setNewTeamFp] = useState(INITIAL_FP);
+
   const loadBoard = useCallback(async () => {
     try {
       const data = await fetchScoreboardData();
@@ -157,6 +161,39 @@ export const ScoreboardAdminPage = ({ onBack }) => {
       });
       setTeams(res.teams || teams);
       setStatusMsg(`Saved details for ${renameName.trim() || selectedTeam.name}`);
+    } catch (err) {
+      setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleAddTeam = async (e) => {
+    e.preventDefault();
+    const trimmedName = newTeamName.trim();
+    if (!trimmedName) {
+      setStatusMsg('Enter a team name to add.');
+      return;
+    }
+    setIsBusy(true);
+    setStatusMsg('');
+    try {
+      const res = await postScoreboardAction({
+        pin,
+        action: 'add',
+        name: trimmedName,
+        track: newTeamTrack.trim() || 'Founder Squad',
+        fp: Number(newTeamFp) || INITIAL_FP,
+      });
+      const updatedTeams = res.teams || teams;
+      setTeams(updatedTeams);
+      setLogs(res.logs || logs);
+      if (updatedTeams.length > 0) {
+        setSelectedTeamId(updatedTeams[updatedTeams.length - 1].id);
+      }
+      setNewTeamName('');
+      setNewTeamFp(INITIAL_FP);
+      setStatusMsg(`Added new team: ${trimmedName}`);
     } catch (err) {
       setStatusMsg(`Error: ${err.message}`);
     } finally {
@@ -426,6 +463,47 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                     RESET ALL TO 1,00,000 FP
                   </button>
                 </div>
+              </form>
+
+              {/* Add Additional Team */}
+              <form
+                onSubmit={handleAddTeam}
+                className="p-6 rounded-2xl bg-[#1C0509] border-2 border-black shadow-[6px_6px_0px_#000]"
+              >
+                <h3 className="font-bebas text-xl text-[#7CFF3A] tracking-wider mb-3">
+                  ➕ ADD ADDITIONAL TEAM
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                  <input
+                    type="text"
+                    value={newTeamName}
+                    onChange={(e) => setNewTeamName(e.target.value)}
+                    placeholder="New Team Name"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-mono text-xs focus:outline-none focus:border-[#7CFF3A]"
+                  />
+                  <input
+                    type="text"
+                    value={newTeamTrack}
+                    onChange={(e) => setNewTeamTrack(e.target.value)}
+                    placeholder="Track"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-mono text-xs focus:outline-none focus:border-[#7CFF3A]"
+                  />
+                  <input
+                    type="number"
+                    step="1000"
+                    value={newTeamFp}
+                    onChange={(e) => setNewTeamFp(e.target.value)}
+                    placeholder="Starting FP"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-[#FFC800] font-mono text-xs font-bold focus:outline-none focus:border-[#7CFF3A]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isBusy}
+                  className="px-6 py-2.5 rounded-full bg-[#7CFF3A] hover:bg-[#95FF60] text-black font-bebas text-base tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] disabled:opacity-50"
+                >
+                  {isBusy ? 'ADDING...' : '+ ADD TEAM TO BOARD'}
+                </button>
               </form>
             </div>
 
