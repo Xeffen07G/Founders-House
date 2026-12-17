@@ -241,6 +241,11 @@ export const ScoreboardPage = ({ onBack }) => {
                     <h2 className="font-bebas text-2xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight">
                       {isSpinning ? 'LOCKING IN MYSTERY STATEMENT...' : currentProblem.statement}
                     </h2>
+                    {!isSpinning && currentProblem.description && (
+                      <p className="font-poppins text-sm sm:text-base text-white/80 mt-2.5 leading-relaxed whitespace-pre-line">
+                        {currentProblem.description}
+                      </p>
+                    )}
                   </div>
                 </div>
               ) : (

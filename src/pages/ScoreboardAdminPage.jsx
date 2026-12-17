@@ -43,6 +43,10 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   const [assignProblemNum, setAssignProblemNum] = useState('');
   const [assignBidFp, setAssignBidFp] = useState(10000);
 
+  const [editProbNum, setEditProbNum] = useState(1);
+  const [editProbStatement, setEditProbStatement] = useState('');
+  const [editProbDesc, setEditProbDesc] = useState('');
+
   const [renameName, setRenameName] = useState('');
   const [renameTrack, setRenameTrack] = useState('');
 
@@ -204,6 +208,39 @@ export const ScoreboardAdminPage = ({ onBack }) => {
       setNewTeamName('');
       setNewTeamFp(INITIAL_FP);
       setStatusMsg(`Added new team: ${trimmedName}`);
+    } catch (err) {
+      setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleSaveProblem = async (e) => {
+    e.preventDefault();
+    const trimmedTitle = editProbStatement.trim();
+    if (!trimmedTitle) {
+      setStatusMsg('Enter a problem statement title.');
+      return;
+    }
+    setIsBusy(true);
+    setStatusMsg('');
+    try {
+      const numToSave = Number(editProbNum) || undefined;
+      const res = await postScoreboardAction({
+        pin,
+        action: 'upsertProblem',
+        problemNumber: numToSave,
+        statement: trimmedTitle,
+        description: editProbDesc.trim(),
+      });
+      syncStateFromResponse(res);
+      const savedNum = res.savedProblemNumber || numToSave;
+      setEditProbStatement('');
+      setEditProbDesc('');
+      if (savedNum) {
+        setEditProbNum(savedNum + 1);
+      }
+      setStatusMsg(`Saved Problem #${savedNum}: "${trimmedTitle}"`);
     } catch (err) {
       setStatusMsg(`Error: ${err.message}`);
     } finally {
@@ -639,6 +676,73 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                     RESET ALL TO 1,00,000 FP
                   </button>
                 </div>
+              </form>
+
+              {/* Add / Edit Problem Statement & Description */}
+              <form
+                onSubmit={handleSaveProblem}
+                className="p-6 rounded-2xl bg-[#1C0509] border-2 border-black shadow-[6px_6px_0px_#000]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="font-bebas text-xl text-[#FFC800] tracking-wider">
+                    📝 ADD / EDIT PROBLEM STATEMENT
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setEditProbNum(totalProblems + 1)}
+                    className="px-2.5 py-1 rounded bg-[#120205] border border-white/15 font-mono text-[10px] text-[#19D3F3] hover:border-[#19D3F3]"
+                  >
+                    + NEW (#{totalProblems + 1})
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
+                  <div>
+                    <label className="block font-mono text-[10px] text-white/50 uppercase mb-1">
+                      Problem #
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={editProbNum}
+                      onChange={(e) => setEditProbNum(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-[#19D3F3] font-mono text-xs font-bold focus:outline-none focus:border-[#FFC800]"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block font-mono text-[10px] text-white/50 uppercase mb-1">
+                      Problem Statement / Title
+                    </label>
+                    <input
+                      type="text"
+                      value={editProbStatement}
+                      onChange={(e) => setEditProbStatement(e.target.value)}
+                      placeholder="e.g. Hyperlocal Cold-Chain Telemetry for Rural Fisheries"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-mono text-xs focus:outline-none focus:border-[#FFC800]"
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <label className="block font-mono text-[10px] text-white/50 uppercase mb-1">
+                    Description / Context
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editProbDesc}
+                    onChange={(e) => setEditProbDesc(e.target.value)}
+                    placeholder="Detailed problem description, constraints, or target users..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-poppins text-xs focus:outline-none focus:border-[#FFC800] resize-y"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isBusy}
+                  className="px-6 py-2.5 rounded-full bg-[#FFC800] hover:bg-[#FFE600] text-black font-bebas text-base tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] disabled:opacity-50"
+                >
+                  {isBusy ? 'SAVING...' : `💾 SAVE PROBLEM #${editProbNum || '?'}`}
+                </button>
               </form>
 
               {/* Add Additional Team */}
