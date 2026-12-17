@@ -71,7 +71,7 @@ export const ScoreboardPage = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF9F2] pt-24 pb-20 px-4 sm:px-6">
+    <div className="relative z-10 min-h-screen bg-[#0A0A0A]/85 text-[#FFF9F2] pt-24 pb-20 px-4 sm:px-6">
       {/* Top Header / Back Navigation (Strictly Read-Only — No Admin Controls) */}
       <div className="max-w-6xl mx-auto mb-10 flex flex-wrap items-center justify-between gap-4 border-b-2 border-black/80 pb-6">
         <button

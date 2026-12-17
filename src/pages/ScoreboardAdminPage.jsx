@@ -189,7 +189,7 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF9F2] pt-24 pb-20 px-4 sm:px-6">
+    <div className="relative z-10 min-h-screen bg-[#0A0A0A]/90 text-[#FFF9F2] pt-24 pb-20 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black pb-5 mb-8">
           <button

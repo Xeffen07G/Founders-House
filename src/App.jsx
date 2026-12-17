@@ -104,14 +104,18 @@ export default function App() {
 
       {route === 'fp-control' ? (
         /* HIDDEN ADMIN CONSOLE (Code-split, only loaded on /#/fp-control) */
-        <Suspense fallback={<div className="min-h-screen bg-[#120205]" />}>
-          <ScoreboardAdminPage onBack={handleBackToBase} />
-        </Suspense>
+        <div className="relative z-10">
+          <Suspense fallback={<div className="min-h-screen bg-[#120205]" />}>
+            <ScoreboardAdminPage onBack={handleBackToBase} />
+          </Suspense>
+        </div>
       ) : route === 'scoreboard' ? (
         /* DEDICATED SCOREBOARD PAGE (Code-split, loaded on demand) */
-        <Suspense fallback={<div className="min-h-screen bg-[#120205]" />}>
-          <ScoreboardPage onBack={handleBackToBase} />
-        </Suspense>
+        <div className="relative z-10">
+          <Suspense fallback={<div className="min-h-screen bg-[#120205]" />}>
+            <ScoreboardPage onBack={handleBackToBase} />
+          </Suspense>
+        </div>
       ) : (
         /* INSTANT HIGH-PERFORMANCE LANDING PAGE (Immediately functional on load & reload) */
         <main className="relative z-10 space-y-12 sm:space-y-20">
