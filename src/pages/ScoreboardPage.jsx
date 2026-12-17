@@ -112,19 +112,6 @@ export const ScoreboardPage = ({ onBack }) => {
           </p>
         </div>
 
-        {/* Live Kolkata Market Ticker Bar */}
-        <div className="bg-[#1C0509] border-2 border-black rounded-xl p-3 mb-10 overflow-hidden shadow-[4px_4px_0px_#000]">
-          <div className="flex gap-8 whitespace-nowrap animate-marquee">
-            {content.scoreboard.ticker.map((item, idx) => (
-              <div key={idx} className="inline-flex items-center gap-2.5 font-mono text-xs">
-                <span className="text-white font-bold">{item.sym}</span>
-                <span className="text-[#FFC800] font-extrabold">{item.price}</span>
-                <span className="text-[#7CFF3A] font-bold">{item.chg}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Track Filter Tabs (only shown when multiple tracks exist) */}
         {uniqueTracks.length > 2 && (
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
