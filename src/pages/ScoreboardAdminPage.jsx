@@ -21,16 +21,6 @@ const QUICK_DELTAS = [
   { label: '+25,000', value: 25000, type: 'bonus' },
 ];
 
-const QUICK_REASONS = [
-  'Auction Bid Won',
-  'Priority Pitch Slot',
-  '1:1 Founder Lunch',
-  'Mentor Office Hours',
-  'Direct Investor Intro',
-  'Feature Reel',
-  'Milestone Bonus',
-];
-
 export const ScoreboardAdminPage = ({ onBack }) => {
   const [pin, setPin] = useState(() => sessionStorage.getItem(SESSION_PIN_KEY) || '');
   const [pinInput, setPinInput] = useState('');
@@ -390,19 +380,6 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-mono text-xs focus:outline-none focus:border-[#FFC800]"
                     />
                   </div>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {QUICK_REASONS.map((r) => (
-                    <button
-                      type="button"
-                      key={r}
-                      onClick={() => setReason(r)}
-                      className="px-2.5 py-1 rounded bg-[#120205] border border-white/10 text-[10px] font-mono text-white/75 hover:border-[#19D3F3] hover:text-white"
-                    >
-                      {r}
-                    </button>
-                  ))}
                 </div>
 
                 {statusMsg && (
