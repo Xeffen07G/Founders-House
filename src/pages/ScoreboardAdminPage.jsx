@@ -31,9 +31,16 @@ export const ScoreboardAdminPage = ({ onBack }) => {
 
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
   const [logs, setLogs] = useState([]);
+  const [currentProblem, setCurrentProblem] = useState(null);
+  const [availableNumbers, setAvailableNumbers] = useState([]);
+  const [totalProblems, setTotalProblems] = useState(45);
+  const [remainingCount, setRemainingCount] = useState(45);
   const [selectedTeamId, setSelectedTeamId] = useState('team-1');
   const [deltaAmount, setDeltaAmount] = useState(-10000);
   const [reason, setReason] = useState('Auction Bid Won');
+
+  const [assignProblemNum, setAssignProblemNum] = useState('');
+  const [assignBidFp, setAssignBidFp] = useState(10000);
 
   const [renameName, setRenameName] = useState('');
   const [renameTrack, setRenameTrack] = useState('');
@@ -42,13 +49,24 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   const [newTeamTrack, setNewTeamTrack] = useState('Founder Squad');
   const [newTeamFp, setNewTeamFp] = useState(INITIAL_FP);
 
+  const syncStateFromResponse = (data) => {
+    if (data.teams && data.teams.length > 0) {
+      setTeams(data.teams);
+    }
+    setLogs(data.logs || []);
+    setCurrentProblem(data.currentProblem || null);
+    setAvailableNumbers(data.availableNumbers || []);
+    if (data.totalProblems) setTotalProblems(data.totalProblems);
+    setRemainingCount(data.remainingCount ?? 0);
+    if (data.currentProblem?.number) {
+      setAssignProblemNum(String(data.currentProblem.number));
+    }
+  };
+
   const loadBoard = useCallback(async () => {
     try {
       const data = await fetchScoreboardData();
-      if (data.teams && data.teams.length > 0) {
-        setTeams(data.teams);
-      }
-      setLogs(data.logs || []);
+      syncStateFromResponse(data);
     } catch {
       // handled in UI status if needed
     }
@@ -191,6 +209,67 @@ export const ScoreboardAdminPage = ({ onBack }) => {
     }
   };
 
+  const handleDrawRandom = async () => {
+    setIsBusy(true);
+    setStatusMsg('');
+    try {
+      const res = await postScoreboardAction({ pin, action: 'drawRandom' });
+      syncStateFromResponse(res);
+      setStatusMsg(
+        res.currentProblem
+          ? `Drawn Problem #${res.currentProblem.number} onto the Live Stage!`
+          : 'No problem drawn.'
+      );
+    } catch (err) {
+      setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleClearStage = async () => {
+    setIsBusy(true);
+    setStatusMsg('');
+    try {
+      const res = await postScoreboardAction({ pin, action: 'clearStage' });
+      syncStateFromResponse(res);
+      setStatusMsg('Stage cleared. Problem returned to random pool.');
+    } catch (err) {
+      setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleAssignProblem = async (e) => {
+    e.preventDefault();
+    const num = Number(assignProblemNum);
+    if (!num || !selectedTeam) {
+      setStatusMsg('Select a Problem # and a Team.');
+      return;
+    }
+    setIsBusy(true);
+    setStatusMsg('');
+    try {
+      const res = await postScoreboardAction({
+        pin,
+        action: 'assignProblem',
+        problemNumber: num,
+        teamId: selectedTeam.id,
+        bidFp: Math.max(0, Number(assignBidFp) || 0),
+      });
+      syncStateFromResponse(res);
+      setAssignProblemNum('');
+      setStatusMsg(
+        `Assigned Problem #${num} to ${selectedTeam.name} (-${formatFP(assignBidFp)} FP)`
+      );
+    } catch (err) {
+      setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   const handleResetAll = async () => {
     if (!window.confirm(`Reset ALL ${teams.length} teams back to 1,00,000 FP and clear auction logs?`)) {
       return;
@@ -299,8 +378,93 @@ export const ScoreboardAdminPage = ({ onBack }) => {
           </form>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left: Auction Bid & FP Adjuster */}
+            {/* Left: Random Problem Draw + Auction Bid & FP Adjuster */}
             <div className="lg:col-span-7 space-y-6">
+              {/* Random Problem Auction & Number-Only Assignment */}
+              <div className="p-6 rounded-2xl bg-[#1C0509] border-2 border-[#19D3F3] shadow-[6px_6px_0px_#000]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h2 className="font-bebas text-2xl text-[#19D3F3] tracking-wider">
+                    🎲 RANDOM PROBLEM AUCTION STAGE
+                  </h2>
+                  <span className="font-mono text-xs text-white/70">
+                    <span className="text-[#FFC800] font-bold">{remainingCount}</span> / {totalProblems} LEFT
+                  </span>
+                </div>
+
+                {/* Current Stage Status */}
+                <div className="p-4 rounded-xl bg-[#120205] border border-white/10 mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-[10px] text-white/50 uppercase">
+                      CURRENTLY ON STAGE
+                    </div>
+                    <div className="font-bebas text-xl text-white tracking-wide">
+                      {currentProblem
+                        ? `PROBLEM #${currentProblem.number} — ${currentProblem.statement}`
+                        : 'STAGE EMPTY (READY TO DRAW)'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDrawRandom}
+                      disabled={isBusy}
+                      className="px-4 py-2 rounded-full bg-[#FFC800] hover:bg-[#FFE600] text-black font-bebas text-base tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] disabled:opacity-50"
+                    >
+                      🎲 DRAW RANDOM
+                    </button>
+                    {currentProblem && (
+                      <button
+                        type="button"
+                        onClick={handleClearStage}
+                        disabled={isBusy}
+                        className="px-3 py-2 rounded-full bg-[#1C0509] border border-white/20 text-white/80 hover:text-white font-mono text-[11px] font-bold"
+                      >
+                        SKIP
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Assign Strictly By Problem Number */}
+                <form onSubmit={handleAssignProblem} className="space-y-3">
+                  <div className="font-mono text-[11px] text-white/60 uppercase">
+                    Assign Strictly by Problem Number → Selected Squad ({selectedTeam?.name})
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <select
+                      value={assignProblemNum}
+                      onChange={(e) => setAssignProblemNum(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-[#19D3F3] font-mono text-xs font-bold focus:outline-none focus:border-[#19D3F3]"
+                    >
+                      <option value="">Select Problem #</option>
+                      {availableNumbers.map((num) => (
+                        <option key={num} value={num}>
+                          Problem #{num}{currentProblem?.number === num ? ' (ON STAGE)' : ''}
+                        </option>
+                      ))}
+                    </select>
+
+                    <input
+                      type="number"
+                      min="0"
+                      step="500"
+                      value={assignBidFp}
+                      onChange={(e) => setAssignBidFp(e.target.value)}
+                      placeholder="Bid FP to deduct"
+                      className="px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-[#FFC800] font-mono text-xs font-bold focus:outline-none focus:border-[#19D3F3]"
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={isBusy || !assignProblemNum}
+                      className="px-4 py-2.5 rounded-xl bg-[#19D3F3] hover:bg-[#3CE0FC] text-black font-bebas text-base tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] disabled:opacity-40"
+                    >
+                      🔨 ASSIGN #{assignProblemNum || '?'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+
               <form
                 onSubmit={handleAdjustFP}
                 className="p-6 rounded-2xl bg-[#1C0509] border-2 border-black shadow-[6px_6px_0px_#000]"
@@ -496,8 +660,13 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                     className="flex items-center justify-between p-3 rounded-xl bg-[#120205] border border-black"
                   >
                     <div>
-                      <div className="font-bebas text-base text-white">
-                        {idx + 1}. {t.name}
+                      <div className="font-bebas text-base text-white flex items-center gap-2">
+                        <span>{idx + 1}. {t.name}</span>
+                        {t.assignedProblem && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#19D3F3]/15 border border-[#19D3F3]/40 font-mono text-[10px] text-[#19D3F3]">
+                            PS {t.assignedProblem}
+                          </span>
+                        )}
                       </div>
                       <div className="font-mono text-[10px] text-white/50">{t.track}</div>
                     </div>

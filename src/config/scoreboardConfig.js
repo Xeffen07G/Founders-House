@@ -26,6 +26,7 @@ export const DEFAULT_TEAMS = TEAM_NAMES.map((name, idx) => ({
   track: 'Founder Squad',
   fp: INITIAL_FP,
   lastChange: 'Initial Allocation (+1,00,000 FP)',
+  assignedProblem: '',
   order: idx + 1,
 }));
 
@@ -40,6 +41,10 @@ export const fetchScoreboardData = async () => {
       isConfigured: false,
       teams: DEFAULT_TEAMS,
       logs: [],
+      currentProblem: null,
+      availableNumbers: Array.from({ length: 45 }, (_, i) => i + 1),
+      totalProblems: 45,
+      remainingCount: 45,
       updatedAt: null,
     };
   }
@@ -63,6 +68,10 @@ export const fetchScoreboardData = async () => {
     isConfigured: true,
     teams: Array.isArray(data.teams) ? data.teams : [],
     logs: Array.isArray(data.logs) ? data.logs : [],
+    currentProblem: data.currentProblem || null,
+    availableNumbers: Array.isArray(data.availableNumbers) ? data.availableNumbers : [],
+    totalProblems: Number(data.totalProblems) || 0,
+    remainingCount: Number(data.remainingCount) || 0,
     updatedAt: data.updatedAt || new Date().toISOString(),
   };
 };
