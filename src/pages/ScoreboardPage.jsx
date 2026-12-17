@@ -25,7 +25,6 @@ export const ScoreboardPage = ({ onBack }) => {
   const [isConfigured, setIsConfigured] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [syncError, setSyncError] = useState(null);
-  const [selectedTrack, setSelectedTrack] = useState('ALL');
 
   // Slot-reel reveal state when a new random problem lands on stage
   const [isSpinning, setIsSpinning] = useState(false);
@@ -94,13 +93,6 @@ export const ScoreboardPage = ({ onBack }) => {
     if (b.fp !== a.fp) return b.fp - a.fp;
     return (a.order || 0) - (b.order || 0);
   });
-
-  const uniqueTracks = ['ALL', ...Array.from(new Set(teams.map((t) => t.track).filter(Boolean)))];
-
-  const filteredTeams =
-    selectedTrack === 'ALL'
-      ? sortedTeams
-      : sortedTeams.filter((t) => t.track === selectedTrack);
 
   const maxFp = Math.max(INITIAL_FP, ...sortedTeams.map((t) => Number(t.fp) || 0));
 
@@ -273,32 +265,13 @@ export const ScoreboardPage = ({ onBack }) => {
           )}
         </div>
 
-        {/* Track Filter Tabs (only shown when multiple tracks exist) */}
-        {uniqueTracks.length > 2 && (
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
-            {uniqueTracks.map((track) => (
-              <button
-                key={track}
-                onClick={() => setSelectedTrack(track)}
-                className={`px-4 py-1.5 rounded-full border-2 border-black font-mono text-xs font-bold tracking-wider transition-all shadow-[2px_2px_0px_#000] uppercase ${
-                  selectedTrack === track
-                    ? 'bg-[#E11D48] text-white -translate-y-0.5'
-                    : 'bg-[#1C0509] text-white/70 hover:text-white hover:bg-[#2A080E]'
-                }`}
-              >
-                {track === 'ALL' ? '✦ ALL SQUADS' : `● ${track}`}
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* Team FP Balances Board */}
         <div className="max-w-4xl mx-auto mb-16 bg-[#1C0509] border-2 border-black rounded-2xl p-6 sm:p-8 shadow-[6px_6px_0px_#000]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/80 pb-4 mb-6">
             <div className="flex items-center gap-2.5">
               <span className="text-2xl">🏦</span>
               <h2 className="font-bebas text-xl sm:text-2xl tracking-wider text-[#FFC800]">
-                TEAM FP BALANCES ({filteredTeams.length} SQUADS)
+                TEAM FP BALANCES ({sortedTeams.length} SQUADS)
               </h2>
             </div>
             <span className="text-xs font-mono text-[#7CFF3A] font-bold">
@@ -307,7 +280,7 @@ export const ScoreboardPage = ({ onBack }) => {
           </div>
 
           <div className="flex flex-col gap-3.5">
-            {filteredTeams.map((team, idx) => {
+            {sortedTeams.map((team, idx) => {
               const rank = idx + 1;
               const pct = Math.max(4, Math.min(100, Math.round(((Number(team.fp) || 0) / maxFp) * 100)));
 
