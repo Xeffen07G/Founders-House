@@ -9,7 +9,6 @@ import {
 
 export const ScoreboardPage = ({ onBack }) => {
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
-  const [logs, setLogs] = useState([]);
   const [isConfigured, setIsConfigured] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [syncError, setSyncError] = useState(null);
@@ -21,7 +20,6 @@ export const ScoreboardPage = ({ onBack }) => {
       if (data.teams && data.teams.length > 0) {
         setTeams(data.teams);
       }
-      setLogs(data.logs || []);
       setIsConfigured(data.isConfigured);
       setLastUpdated(data.updatedAt);
       setSyncError(null);
@@ -130,10 +128,8 @@ export const ScoreboardPage = ({ onBack }) => {
           </div>
         )}
 
-        {/* Main Content Grid: Team FP Balances (Left) & Live Auction Log + Perks (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
-          {/* Team FP Leaderboard */}
-          <div className="lg:col-span-8 bg-[#1C0509] border-2 border-black rounded-2xl p-6 sm:p-8 shadow-[6px_6px_0px_#000]">
+        {/* Team FP Balances Board */}
+        <div className="max-w-4xl mx-auto mb-16 bg-[#1C0509] border-2 border-black rounded-2xl p-6 sm:p-8 shadow-[6px_6px_0px_#000]">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/80 pb-4 mb-6">
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">🏦</span>
@@ -214,83 +210,6 @@ export const ScoreboardPage = ({ onBack }) => {
               })}
             </div>
           </div>
-
-          {/* Right Column: Live Auction Ledger + Unlockable Perks */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
-            {/* Live Auction & Transaction Log */}
-            <div className="bg-[#1C0509] border-2 border-black rounded-2xl p-5 shadow-[6px_6px_0px_#000]">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-                <span className="font-bebas text-lg tracking-wider text-[#19D3F3]">
-                  ⚡ LIVE AUCTION LEDGER
-                </span>
-                <span className="font-mono text-[10px] text-white/50 uppercase">
-                  AUTO-SYNC
-                </span>
-              </div>
-
-              {logs.length > 0 ? (
-                <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
-                  {logs.slice(0, 15).map((entry, lIdx) => {
-                    const isPositive = Number(entry.delta) > 0;
-                    const isReset = Number(entry.delta) === 0;
-                    return (
-                      <div
-                        key={lIdx}
-                        className="p-3 rounded-xl bg-[#120205] border border-black shadow-[2px_2px_0px_#000]"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bebas text-sm text-white tracking-wide truncate">
-                            {entry.teamName}
-                          </span>
-                          <span
-                            className={`font-mono text-xs font-extrabold flex-shrink-0 ${
-                              isReset
-                                ? 'text-[#FFC800]'
-                                : isPositive
-                                ? 'text-[#7CFF3A]'
-                                : 'text-[#E11D48]'
-                            }`}
-                          >
-                            {isReset
-                              ? 'RESET'
-                              : `${isPositive ? '+' : ''}${formatFP(entry.delta)} FP`}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 mt-1 text-[11px] font-mono text-white/60">
-                          <span className="truncate">{entry.reason}</span>
-                          {entry.timestamp && (
-                            <span className="text-white/40 flex-shrink-0">
-                              {formatTime(entry.timestamp)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-[#120205] border border-white/10 text-center">
-                  <p className="font-mono text-xs text-white/60 leading-relaxed">
-                    All squads hold <span className="text-[#FFC800] font-bold">1,00,000 FP</span>. Auction bids &amp; milestone updates will appear here live.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Back Button Card */}
-            <div className="p-6 rounded-2xl bg-[#1C0509] border-2 border-black text-center shadow-[4px_4px_0px_#000]">
-              <p className="font-comic text-xs text-white/80 mb-4">
-                "Ready to inspect the problem tracks and awards?"
-              </p>
-              <button
-                onClick={onBack}
-                className="w-full py-3 rounded-full bg-[#E11D48] border-2 border-black text-white font-bebas text-base tracking-wider hover:bg-[#BE123C] shadow-[3px_3px_0px_#000] transition-all"
-              >
-                RETURN TO MAIN ARENA
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
