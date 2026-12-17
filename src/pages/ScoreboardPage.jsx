@@ -235,8 +235,15 @@ export const ScoreboardPage = ({ onBack }) => {
 
                   {/* Live Statement Reveal */}
                   <div className="flex-1 text-center sm:text-left">
-                    <div className="font-mono text-[11px] uppercase tracking-widest text-[#7CFF3A] font-bold mb-2">
-                      {isSpinning ? '🎲 ROLLING RANDOM LOT...' : '● NOW ON THE BLOCK — PLACE YOUR BIDS'}
+                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                      <span className="font-mono text-[11px] uppercase tracking-widest text-[#7CFF3A] font-bold">
+                        {isSpinning ? '🎲 ROLLING RANDOM LOT...' : '● NOW ON THE BLOCK — PLACE YOUR BIDS'}
+                      </span>
+                      {!isSpinning && currentProblem.track && (
+                        <span className="px-2 py-0.5 rounded bg-[#120205] border border-white/15 font-mono text-[10px] text-[#19D3F3] font-bold uppercase">
+                          {currentProblem.track}
+                        </span>
+                      )}
                     </div>
                     <h2 className="font-bebas text-2xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight">
                       {isSpinning ? 'LOCKING IN MYSTERY STATEMENT...' : currentProblem.statement}

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   SCOREBOARD_SCRIPT_URL,
   INITIAL_FP,
+  PROBLEM_TRACKS,
   DEFAULT_TEAMS,
   formatFP,
   fetchScoreboardData,
@@ -32,6 +33,8 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
   const [logs, setLogs] = useState([]);
   const [auctionActive, setAuctionActive] = useState(false);
+  const [activeTrack, setActiveTrack] = useState('ALL');
+  const [trackCounts, setTrackCounts] = useState({});
   const [currentProblem, setCurrentProblem] = useState(null);
   const [availableNumbers, setAvailableNumbers] = useState([]);
   const [totalProblems, setTotalProblems] = useState(45);
@@ -46,6 +49,7 @@ export const ScoreboardAdminPage = ({ onBack }) => {
   const [editProbNum, setEditProbNum] = useState(1);
   const [editProbStatement, setEditProbStatement] = useState('');
   const [editProbDesc, setEditProbDesc] = useState('');
+  const [editProbTrack, setEditProbTrack] = useState(PROBLEM_TRACKS[0]);
 
   const [renameName, setRenameName] = useState('');
   const [renameTrack, setRenameTrack] = useState('');
@@ -60,6 +64,8 @@ export const ScoreboardAdminPage = ({ onBack }) => {
     }
     setLogs(data.logs || []);
     setAuctionActive(Boolean(data.auctionActive));
+    setActiveTrack(data.activeTrack || 'ALL');
+    setTrackCounts(data.trackCounts || {});
     setCurrentProblem(data.currentProblem || null);
     setAvailableNumbers(data.availableNumbers || []);
     if (data.totalProblems) setTotalProblems(data.totalProblems);
@@ -232,6 +238,7 @@ export const ScoreboardAdminPage = ({ onBack }) => {
         problemNumber: numToSave,
         statement: trimmedTitle,
         description: editProbDesc.trim(),
+        track: editProbTrack,
       });
       syncStateFromResponse(res);
       const savedNum = res.savedProblemNumber || numToSave;
@@ -271,17 +278,27 @@ export const ScoreboardAdminPage = ({ onBack }) => {
     setIsBusy(true);
     setStatusMsg('');
     try {
-      const res = await postScoreboardAction({ pin, action: 'drawRandom' });
+      const res = await postScoreboardAction({ pin, action: 'drawRandom', track: activeTrack });
       syncStateFromResponse(res);
       setStatusMsg(
         res.currentProblem
-          ? `Drawn Problem #${res.currentProblem.number} onto the Live Stage!`
+          ? `Drawn Problem #${res.currentProblem.number} (${res.currentProblem.track || activeTrack}) onto Live Stage!`
           : 'No problem drawn.'
       );
     } catch (err) {
       setStatusMsg(`Error: ${err.message}`);
     } finally {
       setIsBusy(false);
+    }
+  };
+
+  const handleTrackSwitch = async (track) => {
+    setActiveTrack(track);
+    try {
+      const res = await postScoreboardAction({ pin, action: 'setActiveTrack', track });
+      syncStateFromResponse(res);
+    } catch {
+      // local state already updated for next draw
     }
   };
 
@@ -460,6 +477,48 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                     >
                       {auctionActive ? '⏸️ HIDE AUCTION' : '🚀 ACTIVATE AUCTION'}
                     </button>
+                  </div>
+                </div>
+
+                {/* Track Filter for Random Draw */}
+                <div className="mb-4">
+                  <div className="font-mono text-[10px] text-white/50 uppercase mb-1.5">
+                    Active Auction Track (Random Draw picks only from selected track)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleTrackSwitch('ALL')}
+                      className={`px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold transition-all ${
+                        activeTrack === 'ALL'
+                          ? 'bg-[#19D3F3] text-black border-black'
+                          : 'bg-[#120205] text-white/70 border-white/15 hover:border-[#19D3F3]'
+                      }`}
+                    >
+                      ALL ({remainingCount}/{totalProblems})
+                    </button>
+                    {PROBLEM_TRACKS.map((tr) => {
+                      const counts = trackCounts[tr] || { remaining: 0, total: 0 };
+                      const shortLabel = tr.startsWith('Social')
+                        ? 'Social Innovation'
+                        : tr.startsWith('Emerging')
+                        ? 'Emerging Tech'
+                        : 'Media & Design';
+                      return (
+                        <button
+                          type="button"
+                          key={tr}
+                          onClick={() => handleTrackSwitch(tr)}
+                          className={`px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold transition-all ${
+                            activeTrack === tr
+                              ? 'bg-[#19D3F3] text-black border-black'
+                              : 'bg-[#120205] text-white/70 border-white/15 hover:border-[#19D3F3]'
+                          }`}
+                        >
+                          {shortLabel} ({counts.remaining}/{counts.total})
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -711,16 +770,33 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                   </div>
                   <div className="sm:col-span-3">
                     <label className="block font-mono text-[10px] text-white/50 uppercase mb-1">
-                      Problem Statement / Title
+                      Track
                     </label>
-                    <input
-                      type="text"
-                      value={editProbStatement}
-                      onChange={(e) => setEditProbStatement(e.target.value)}
-                      placeholder="e.g. Hyperlocal Cold-Chain Telemetry for Rural Fisheries"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-mono text-xs focus:outline-none focus:border-[#FFC800]"
-                    />
+                    <select
+                      value={editProbTrack}
+                      onChange={(e) => setEditProbTrack(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-[#FFC800] font-mono text-xs font-bold focus:outline-none focus:border-[#FFC800]"
+                    >
+                      {PROBLEM_TRACKS.map((tr) => (
+                        <option key={tr} value={tr}>
+                          {tr}
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                </div>
+
+                <div className="mb-3">
+                  <label className="block font-mono text-[10px] text-white/50 uppercase mb-1">
+                    Problem Statement / Title
+                  </label>
+                  <input
+                    type="text"
+                    value={editProbStatement}
+                    onChange={(e) => setEditProbStatement(e.target.value)}
+                    placeholder="e.g. Hyperlocal Cold-Chain Telemetry for Rural Fisheries"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#120205] border-2 border-black text-white font-mono text-xs focus:outline-none focus:border-[#FFC800]"
+                  />
                 </div>
 
                 <div className="mb-4">

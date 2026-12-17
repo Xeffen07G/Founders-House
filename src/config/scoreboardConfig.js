@@ -6,6 +6,12 @@ export const SCOREBOARD_SCRIPT_URL =
 export const INITIAL_FP = 100000;
 export const POLL_INTERVAL_MS = 8000;
 
+export const PROBLEM_TRACKS = [
+  'Social Innovation & Social Business',
+  'Emerging Technology (AI, CS-IT, Cybersecurity, EdTech)',
+  'Media, Entertainment & Design',
+];
+
 export const TEAM_NAMES = [
   'garibb Coders',
   'Fourbits',
@@ -40,6 +46,8 @@ export const fetchScoreboardData = async () => {
     return {
       isConfigured: false,
       auctionActive: false,
+      activeTrack: 'ALL',
+      trackCounts: {},
       teams: DEFAULT_TEAMS,
       logs: [],
       currentProblem: null,
@@ -68,6 +76,8 @@ export const fetchScoreboardData = async () => {
   return {
     isConfigured: true,
     auctionActive: Boolean(data.auctionActive),
+    activeTrack: data.activeTrack || 'ALL',
+    trackCounts: data.trackCounts || {},
     teams: Array.isArray(data.teams) ? data.teams : [],
     logs: Array.isArray(data.logs) ? data.logs : [],
     currentProblem: data.currentProblem || null,
