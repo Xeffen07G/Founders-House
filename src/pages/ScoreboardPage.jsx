@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { content } from '../content';
 import {
   INITIAL_FP,
   POLL_INTERVAL_MS,
@@ -276,30 +275,6 @@ export const ScoreboardPage = ({ onBack }) => {
                   </p>
                 </div>
               )}
-            </div>
-
-            {/* Perks & Rewards */}
-            <div className="flex items-center gap-2 px-1">
-              <span className="text-xs font-mono text-[#E11D48] uppercase tracking-wider font-extrabold">
-                ✦ AUCTION PERKS &amp; REWARDS
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3.5">
-              {content.scoreboard.perks.map((perk, pIdx) => (
-                <div
-                  key={pIdx}
-                  className="comic-card p-5 hover:border-[#FFC800] transition-colors"
-                >
-                  <span className="text-2xl mb-2 block">{perk.icon}</span>
-                  <h4 className="font-bebas text-base sm:text-lg text-white mb-1 tracking-wide">
-                    {perk.title}
-                  </h4>
-                  <p className="text-xs font-poppins text-white/70 leading-relaxed">
-                    {perk.desc}
-                  </p>
-                </div>
-              ))}
             </div>
 
             {/* Back Button Card */}
