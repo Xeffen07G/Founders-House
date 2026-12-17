@@ -344,14 +344,6 @@ export const ScoreboardPage = ({ onBack }) => {
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-white/60">
                           <span className="uppercase tracking-wider">{team.track || 'Founder Squad'}</span>
-                          {team.lastChange && (
-                            <>
-                              <span className="text-white/30">·</span>
-                              <span className="text-[#19D3F3] truncate max-w-[220px] sm:max-w-[320px]">
-                                {team.lastChange}
-                              </span>
-                            </>
-                          )}
                         </div>
                       </div>
                     </div>
