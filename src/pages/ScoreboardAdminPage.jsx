@@ -31,6 +31,7 @@ export const ScoreboardAdminPage = ({ onBack }) => {
 
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
   const [logs, setLogs] = useState([]);
+  const [auctionActive, setAuctionActive] = useState(false);
   const [currentProblem, setCurrentProblem] = useState(null);
   const [availableNumbers, setAvailableNumbers] = useState([]);
   const [totalProblems, setTotalProblems] = useState(45);
@@ -54,6 +55,7 @@ export const ScoreboardAdminPage = ({ onBack }) => {
       setTeams(data.teams);
     }
     setLogs(data.logs || []);
+    setAuctionActive(Boolean(data.auctionActive));
     setCurrentProblem(data.currentProblem || null);
     setAvailableNumbers(data.availableNumbers || []);
     if (data.totalProblems) setTotalProblems(data.totalProblems);
@@ -202,6 +204,25 @@ export const ScoreboardAdminPage = ({ onBack }) => {
       setNewTeamName('');
       setNewTeamFp(INITIAL_FP);
       setStatusMsg(`Added new team: ${trimmedName}`);
+    } catch (err) {
+      setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleToggleAuction = async () => {
+    setIsBusy(true);
+    setStatusMsg('');
+    try {
+      const nextActive = !auctionActive;
+      const res = await postScoreboardAction({ pin, action: 'setAuctionActive', active: nextActive });
+      syncStateFromResponse(res);
+      setStatusMsg(
+        nextActive
+          ? 'Auction Stage ACTIVATED on public scoreboard!'
+          : 'Auction Stage HIDDEN (public now sees "Auction Dropping Soon").'
+      );
     } catch (err) {
       setStatusMsg(`Error: ${err.message}`);
     } finally {
@@ -386,9 +407,23 @@ export const ScoreboardAdminPage = ({ onBack }) => {
                   <h2 className="font-bebas text-2xl text-[#19D3F3] tracking-wider">
                     🎲 RANDOM PROBLEM AUCTION STAGE
                   </h2>
-                  <span className="font-mono text-xs text-white/70">
-                    <span className="text-[#FFC800] font-bold">{remainingCount}</span> / {totalProblems} LEFT
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-xs text-white/70">
+                      <span className="text-[#FFC800] font-bold">{remainingCount}</span> / {totalProblems} LEFT
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleAuction}
+                      disabled={isBusy}
+                      className={`px-3.5 py-1.5 rounded-full border-2 border-black font-mono text-[11px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#000] transition-all disabled:opacity-50 ${
+                        auctionActive
+                          ? 'bg-[#E11D48] text-white hover:bg-[#BE123C]'
+                          : 'bg-[#7CFF3A] text-black hover:bg-[#95FF60]'
+                      }`}
+                    >
+                      {auctionActive ? '⏸️ HIDE AUCTION' : '🚀 ACTIVATE AUCTION'}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Current Stage Status */}

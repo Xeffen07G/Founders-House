@@ -39,6 +39,7 @@ export const fetchScoreboardData = async () => {
   if (!SCOREBOARD_SCRIPT_URL) {
     return {
       isConfigured: false,
+      auctionActive: false,
       teams: DEFAULT_TEAMS,
       logs: [],
       currentProblem: null,
@@ -66,6 +67,7 @@ export const fetchScoreboardData = async () => {
 
   return {
     isConfigured: true,
+    auctionActive: Boolean(data.auctionActive),
     teams: Array.isArray(data.teams) ? data.teams : [],
     logs: Array.isArray(data.logs) ? data.logs : [],
     currentProblem: data.currentProblem || null,

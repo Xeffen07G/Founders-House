@@ -18,6 +18,7 @@ const LOT_VIBES = [
 
 export const ScoreboardPage = ({ onBack }) => {
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
+  const [auctionActive, setAuctionActive] = useState(false);
   const [currentProblem, setCurrentProblem] = useState(null);
   const [totalProblems, setTotalProblems] = useState(45);
   const [remainingCount, setRemainingCount] = useState(45);
@@ -37,6 +38,7 @@ export const ScoreboardPage = ({ onBack }) => {
       if (data.teams && data.teams.length > 0) {
         setTeams(data.teams);
       }
+      setAuctionActive(Boolean(data.auctionActive));
       setCurrentProblem(data.currentProblem || null);
       if (data.totalProblems) setTotalProblems(data.totalProblems);
       setRemainingCount(data.remainingCount ?? 0);
@@ -161,83 +163,102 @@ export const ScoreboardPage = ({ onBack }) => {
           </p>
         </div>
 
-        {/* LIVE MYSTERY PROBLEM AUCTION STAGE (Shows ONLY the single currently active problem) */}
+        {/* AUCTION STAGE: Hidden behind "Auction Dropping Soon" until Admin activates it */}
         <div className="max-w-4xl mx-auto mb-10">
-          <div
-            className="relative overflow-hidden rounded-2xl bg-[#1C0509] border-2 border-black p-6 sm:p-8 shadow-[6px_6px_0px_#000] transition-all"
-            style={{
-              borderColor: currentProblem ? activeVibe.accent : '#000000',
-              boxShadow: currentProblem
-                ? `6px 6px 0px #000, 0 0 28px ${activeVibe.accent}25`
-                : '6px 6px 0px #000',
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
-              <div className="flex items-center gap-2.5">
-                <span className="text-2xl">{currentProblem ? '🔨' : '🎲'}</span>
-                <span className="font-bebas text-xl sm:text-2xl tracking-wider text-white">
-                  LIVE AUCTION STAGE
-                </span>
-                {currentProblem && (
-                  <span
-                    className="px-2.5 py-0.5 rounded-full border border-black font-mono text-[10px] font-extrabold tracking-widest uppercase text-black"
-                    style={{ backgroundColor: activeVibe.accent }}
-                  >
-                    {activeVibe.label}
-                  </span>
-                )}
+          {!auctionActive ? (
+            <div className="rounded-2xl bg-[#1C0509] border-2 border-black px-6 py-5 shadow-[6px_6px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">⏳</span>
+                <div>
+                  <div className="font-bebas text-xl sm:text-2xl tracking-wider text-[#FFC800]">
+                    AUCTION DROPPING SOON
+                  </div>
+                  <p className="font-mono text-xs text-white/60">
+                    Mystery problem statements will go live here when the auction begins.
+                  </p>
+                </div>
               </div>
-
-              <span className="font-mono text-xs text-white/60 uppercase tracking-wider">
-                POOL: <span className="text-[#FFC800] font-bold">{remainingCount}</span> / {totalProblems} LEFT
+              <span className="px-3 py-1 rounded-full bg-[#120205] border border-white/15 font-mono text-[10px] font-bold uppercase tracking-widest text-white/70">
+                STANDBY
               </span>
             </div>
-
-            {currentProblem ? (
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                {/* Big Mystery Problem Number Badge */}
-                <div
-                  className={`w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 rounded-2xl bg-[#120205] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col items-center justify-center transition-transform ${
-                    isSpinning ? 'scale-105 animate-pulse' : 'scale-100'
-                  }`}
-                  style={{ borderColor: activeVibe.accent }}
-                >
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-white/60">
-                    PROBLEM
+          ) : (
+            <div
+              className="relative overflow-hidden rounded-2xl bg-[#1C0509] border-2 border-black p-6 sm:p-8 shadow-[6px_6px_0px_#000] transition-all"
+              style={{
+                borderColor: currentProblem ? activeVibe.accent : '#000000',
+                boxShadow: currentProblem
+                  ? `6px 6px 0px #000, 0 0 28px ${activeVibe.accent}25`
+                  : '6px 6px 0px #000',
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-2xl">{currentProblem ? '🔨' : '🎲'}</span>
+                  <span className="font-bebas text-xl sm:text-2xl tracking-wider text-white">
+                    LIVE AUCTION STAGE
                   </span>
-                  <span
-                    className="font-bebas text-5xl sm:text-6xl leading-none mt-1"
-                    style={{ color: activeVibe.accent }}
+                  {currentProblem && (
+                    <span
+                      className="px-2.5 py-0.5 rounded-full border border-black font-mono text-[10px] font-extrabold tracking-widest uppercase text-black"
+                      style={{ backgroundColor: activeVibe.accent }}
+                    >
+                      {activeVibe.label}
+                    </span>
+                  )}
+                </div>
+
+                <span className="font-mono text-xs text-white/60 uppercase tracking-wider">
+                  POOL: <span className="text-[#FFC800] font-bold">{remainingCount}</span> / {totalProblems} LEFT
+                </span>
+              </div>
+
+              {currentProblem ? (
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                  {/* Big Mystery Problem Number Badge */}
+                  <div
+                    className={`w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 rounded-2xl bg-[#120205] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col items-center justify-center transition-transform ${
+                      isSpinning ? 'scale-105 animate-pulse' : 'scale-100'
+                    }`}
+                    style={{ borderColor: activeVibe.accent }}
                   >
-                    #{reelNumber ?? currentProblem.number}
-                  </span>
-                </div>
-
-                {/* Live Statement Reveal */}
-                <div className="flex-1 text-center sm:text-left">
-                  <div className="font-mono text-[11px] uppercase tracking-widest text-[#7CFF3A] font-bold mb-2">
-                    {isSpinning ? '🎲 ROLLING RANDOM LOT...' : '● NOW ON THE BLOCK — PLACE YOUR BIDS'}
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-white/60">
+                      PROBLEM
+                    </span>
+                    <span
+                      className="font-bebas text-5xl sm:text-6xl leading-none mt-1"
+                      style={{ color: activeVibe.accent }}
+                    >
+                      #{reelNumber ?? currentProblem.number}
+                    </span>
                   </div>
-                  <h2 className="font-bebas text-2xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight">
-                    {isSpinning ? 'LOCKING IN MYSTERY STATEMENT...' : currentProblem.statement}
-                  </h2>
+
+                  {/* Live Statement Reveal */}
+                  <div className="flex-1 text-center sm:text-left">
+                    <div className="font-mono text-[11px] uppercase tracking-widest text-[#7CFF3A] font-bold mb-2">
+                      {isSpinning ? '🎲 ROLLING RANDOM LOT...' : '● NOW ON THE BLOCK — PLACE YOUR BIDS'}
+                    </div>
+                    <h2 className="font-bebas text-2xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight">
+                      {isSpinning ? 'LOCKING IN MYSTERY STATEMENT...' : currentProblem.statement}
+                    </h2>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="py-6 text-center">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#120205] border border-white/10 font-mono text-xs text-[#FFC800] mb-3">
-                  <span className="w-2 h-2 rounded-full bg-[#FFC800] animate-pulse" />
-                  <span>STAGE STANDBY</span>
+              ) : (
+                <div className="py-6 text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#120205] border border-white/10 font-mono text-xs text-[#FFC800] mb-3">
+                    <span className="w-2 h-2 rounded-full bg-[#FFC800] animate-pulse" />
+                    <span>STAGE STANDBY</span>
+                  </div>
+                  <p className="font-bebas text-2xl sm:text-3xl text-white/90 tracking-wider">
+                    WAITING FOR NEXT RANDOM PROBLEM DROP...
+                  </p>
+                  <p className="font-mono text-xs text-white/50 mt-1">
+                    Problem statements remain hidden until drawn live onto the stage.
+                  </p>
                 </div>
-                <p className="font-bebas text-2xl sm:text-3xl text-white/90 tracking-wider">
-                  WAITING FOR NEXT RANDOM PROBLEM DROP...
-                </p>
-                <p className="font-mono text-xs text-white/50 mt-1">
-                  Problem statements remain hidden until drawn live onto the stage.
-                </p>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Track Filter Tabs (only shown when multiple tracks exist) */}
