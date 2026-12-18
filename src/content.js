@@ -404,6 +404,12 @@ export const content = {
             linkedin: "https://www.linkedin.com/in/paulinelaravoire/"
           },
           {
+            name: "Manoshi Roychowdhury",
+            role: "Chief Patron",
+            image: "/mentors/manoshi_roychowdhury.webp",
+            linkedin: "https://www.linkedin.com/in/manoshi-roychowdhury-9661271a3/"
+          },
+          {
             name: "Ishan Ghosh",
             role: "Advisor",
             image: "/mentors/ishan_ghosh.webp",
