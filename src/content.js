@@ -455,6 +455,12 @@ export const content = {
             role: "Mentor",
             image: "/mentors/tamal_datta.webp",
             linkedin: "https://www.linkedin.com/in/tamal-datta-54929135/"
+          },
+          {
+            name: "Neil Bhattacharya",
+            role: "Mentor",
+            image: "/mentors/neil_bhattacharya.webp",
+            linkedin: "https://www.linkedin.com/in/neil-bhattacharya-/"
           }
         ]
       },
