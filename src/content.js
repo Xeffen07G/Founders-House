@@ -466,6 +466,12 @@ export const content = {
             name: "Avik Ghosh",
             role: "Mentor",
             image: "/mentors/avik_ghosh.webp"
+          },
+          {
+            name: "Anamitra Ghosh",
+            role: "Mentor",
+            image: "/mentors/anamitra_ghosh.webp",
+            linkedin: "https://www.linkedin.com/in/anamitra-ghosh/"
           }
         ]
       },
