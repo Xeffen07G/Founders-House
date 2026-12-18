@@ -410,6 +410,12 @@ export const content = {
             linkedin: "https://www.linkedin.com/in/manoshi-roychowdhury-9661271a3/"
           },
           {
+            name: "IAS Debashis Sen",
+            role: "Chief Guest",
+            image: "/mentors/debashis_sen.webp",
+            linkedin: "https://www.linkedin.com/in/debashis-senias/"
+          },
+          {
             name: "Ishan Ghosh",
             role: "Advisor",
             image: "/mentors/ishan_ghosh.webp",
