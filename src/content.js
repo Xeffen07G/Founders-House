@@ -461,6 +461,11 @@ export const content = {
             role: "Mentor",
             image: "/mentors/neil_bhattacharya.webp",
             linkedin: "https://www.linkedin.com/in/neil-bhattacharya-/"
+          },
+          {
+            name: "Avik Ghosh",
+            role: "Mentor",
+            image: "/mentors/avik_ghosh.webp"
           }
         ]
       },
