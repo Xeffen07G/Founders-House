@@ -449,6 +449,12 @@ export const content = {
             role: "Jury",
             image: "/mentors/tanushree_sarkar.webp",
             linkedin: "https://www.linkedin.com/in/tanushree-sarkar-45baa1384/"
+          },
+          {
+            name: "Tamal Datta",
+            role: "Mentor",
+            image: "/mentors/tamal_datta.webp",
+            linkedin: "https://www.linkedin.com/in/tamal-datta-54929135/"
           }
         ]
       },
